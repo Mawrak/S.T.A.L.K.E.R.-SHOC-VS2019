@@ -272,8 +272,6 @@ IDirect3DBaseTexture9* CRender::texture_load(LPCSTR fRName, u32& ret_msize)
 	fix_texture_name(fname);
 	IReader* S = NULL;
 	// if (FS.exist(fn,"$game_textures$",fname,	".dds")	&& strstr(fname,"_bump"))	goto _BUMP;
-	if (!FS.exist(fn, "$game_textures$", fname, ".dds") && strstr(fname, "_bump"))
-		goto _BUMP_from_base;
 	if (FS.exist(fn, "$level$", fname, ".dds"))
 		goto _DDS;
 	if (FS.exist(fn, "$game_saves$", fname, ".dds"))
@@ -286,6 +284,18 @@ IDirect3DBaseTexture9* CRender::texture_load(LPCSTR fRName, u32& ret_msize)
 #else
 	Msg("! Can't find texture '%s'", fname);
 #endif
+
+	// bump/detail map is missing: load nothing at all, so the surface keeps the base
+	// texture exactly as if there was no bump of this type (no dummy, no generation)
+	if (strstr(fname, "_bump"))
+		return 0;
+
+	// regular texture is missing: fall back to the placeholder so it is never a black nothing
+	if (0 != xr_strcmp(fname, "placeholder") && FS.exist(fn, "$game_textures$", "placeholder", ".dds"))
+	{
+		strcpy(fname, "placeholder");
+		goto _DDS;
+	}
 	return 0;
 
 _DDS : {
@@ -410,91 +420,4 @@ _BUMP:
 		return				T_normal_1C;
 	}
 	*/
-_BUMP_from_base : {
-	Msg("! auto-generated bump map: %s", fname);
-	//////////////////
-	if (strstr(fname, "_bump#"))
-	{
-		R_ASSERT2(FS.exist(fn, "$game_textures$", "ed\\ed_dummy_bump#", ".dds"), "ed_dummy_bump#");
-		S = FS.r_open(fn);
-		R_ASSERT2(S, fn);
-		img_size = S->length();
-		goto _DDS_2D;
-	}
-	if (strstr(fname, "_bump"))
-	{
-		R_ASSERT2(FS.exist(fn, "$game_textures$", "ed\\ed_dummy_bump", ".dds"), "ed_dummy_bump");
-		S = FS.r_open(fn);
-
-		R_ASSERT2(S, fn);
-
-		img_size = S->length();
-		goto _DDS_2D;
-	}
-	//////////////////
-
-	*strstr(fname, "_bump") = 0;
-	R_ASSERT2(FS.exist(fn, "$game_textures$", fname, ".dds"), fname);
-
-	// Load   SYS-MEM-surface, bound to device restrictions
-	D3DXIMAGE_INFO IMG;
-	S = FS.r_open(fn);
-	img_size = S->length();
-	IDirect3DTexture9* T_base;
-	R_CHK2(D3DXCreateTextureFromFileInMemoryEx(HW.pDevice, S->pointer(), S->length(), D3DX_DEFAULT, D3DX_DEFAULT,
-											   D3DX_DEFAULT, 0, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, D3DX_DEFAULT,
-											   D3DX_DEFAULT, 0, &IMG, 0, &T_base),
-		   fn);
-	FS.r_close(S);
-
-	// Create HW-surface
-	IDirect3DTexture9* T_normal_1 = 0;
-	R_CHK(D3DXCreateTexture(HW.pDevice, IMG.Width, IMG.Height, D3DX_DEFAULT, 0, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM,
-							&T_normal_1));
-	R_CHK(D3DXComputeNormalMap(T_normal_1, T_base, 0, D3DX_NORMALMAP_COMPUTE_OCCLUSION, D3DX_CHANNEL_LUMINANCE,
-							   _BUMPHEIGH));
-
-	// Transfer gloss-map
-	TW_Iterate_1OP(T_normal_1, T_base, it_gloss_rev_base);
-
-	// Compress
-	fmt = D3DFMT_DXT5;
-	img_loaded_lod = get_texture_load_lod(fn);
-	IDirect3DTexture9* T_normal_1C = TW_LoadTextureFromTexture(T_normal_1, fmt, img_loaded_lod, dwWidth, dwHeight);
-	mip_cnt = T_normal_1C->GetLevelCount();
-
-#if RENDER == R_R2
-	// Decompress (back)
-	fmt = D3DFMT_A8R8G8B8;
-	IDirect3DTexture9* T_normal_1U = TW_LoadTextureFromTexture(T_normal_1C, fmt, 0, dwWidth, dwHeight);
-
-	// Calculate difference
-	IDirect3DTexture9* T_normal_1D = 0;
-	R_CHK(D3DXCreateTexture(HW.pDevice, dwWidth, dwHeight, T_normal_1U->GetLevelCount(), 0, D3DFMT_A8R8G8B8,
-							D3DPOOL_SYSTEMMEM, &T_normal_1D));
-	TW_Iterate_2OP(T_normal_1D, T_normal_1, T_normal_1U, it_difference);
-
-	// Reverse channels back + transfer heightmap
-	TW_Iterate_1OP(T_normal_1D, T_base, it_height_rev_base);
-
-	// Compress
-	fmt = D3DFMT_DXT5;
-	IDirect3DTexture9* T_normal_2C = TW_LoadTextureFromTexture(T_normal_1D, fmt, 0, dwWidth, dwHeight);
-	_RELEASE(T_normal_1U);
-	_RELEASE(T_normal_1D);
-
-	//
-	string256 fnameB;
-	strconcat(sizeof(fnameB), fnameB, "$user$", fname, "_bumpX");
-	ref_texture t_temp = Device.Resources->_CreateTexture(fnameB);
-	t_temp->surface_set(T_normal_2C);
-	_RELEASE(T_normal_2C); // texture should keep reference to it by itself
-#endif
-	// T_normal_1C	- normal.gloss,		reversed
-	// T_normal_2C	- 2*error.height,	non-reversed
-	_RELEASE(T_base);
-	_RELEASE(T_normal_1);
-	ret_msize = calc_texture_size(img_loaded_lod, mip_cnt, img_size);
-	return T_normal_1C;
-}
 }
