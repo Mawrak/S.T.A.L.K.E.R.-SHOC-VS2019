@@ -271,6 +271,10 @@ void CEnvDescriptorMixer::lerp(CEnvironment*, CEnvDescriptor& A, CEnvDescriptor&
 	clouds_color.lerp(A.clouds_color, B.clouds_color, f);
 	sky_rotation = (fi * A.sky_rotation + f * B.sky_rotation);
 	far_plane = (fi * A.far_plane + f * B.far_plane + M.far_plane) * psVisDistance * _power;
+	// R1 clips the horizon much earlier than R2/R2a, so it gets a bit more distance.
+	// Every non-R1 renderer keeps the original value untouched.
+	if (!Device.IsR2Active())
+		far_plane += 200.f;
 	fog_color.lerp(A.fog_color, B.fog_color, f).add(M.fog_color).mul(_power);
 	fog_density = (fi * A.fog_density + f * B.fog_density + M.fog_density) * _power;
     
