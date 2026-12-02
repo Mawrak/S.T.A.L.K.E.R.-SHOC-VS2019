@@ -285,10 +285,18 @@ IDirect3DBaseTexture9* CRender::texture_load(LPCSTR fRName, u32& ret_msize)
 	Msg("! Can't find texture '%s'", fname);
 #endif
 
-	// bump/detail map is missing: load nothing at all, so the surface keeps the base
-	// texture exactly as if there was no bump of this type (no dummy, no generation)
+	// bump/detail map is missing: fall back to a neutral bump, otherwise the sampler
+	// reads whatever the stage still holds and surfaces get a tilted normal
 	if (strstr(fname, "_bump"))
+	{
+		LPCSTR placeholder = strstr(fname, "_bump#") ? "placeholder_bump#" : "placeholder_bump";
+		if (0 != xr_strcmp(fname, placeholder) && FS.exist(fn, "$game_textures$", placeholder, ".dds"))
+		{
+			strcpy(fname, placeholder);
+			goto _DDS;
+		}
 		return 0;
+	}
 
 	// regular texture is missing: fall back to the placeholder so it is never a black nothing
 	if (0 != xr_strcmp(fname, "placeholder") && FS.exist(fn, "$game_textures$", "placeholder", ".dds"))
