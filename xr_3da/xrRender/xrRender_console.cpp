@@ -109,7 +109,7 @@ float ps_r2_slight_fade_multiplier = 0.f; // 1.f
 float ps_r2_gloss_factor = 1.0f;
 //- Mad Max
 
-int ps_r2_smapsize = 4096;
+int ps_r2_smapsize = 3072;
 int ps_r__Detail_radius = 40;
 float ps_fake_gi = 0.f;
 
