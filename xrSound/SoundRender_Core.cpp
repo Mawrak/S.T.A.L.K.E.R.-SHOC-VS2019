@@ -45,7 +45,6 @@ CSoundRender_Core::CSoundRender_Core()
 	bReady = FALSE;
 	bLocked = FALSE;
 	Timer_Value = Timer.GetElapsed_ms();
-	Timer_Wall = Timer_Value;
 	Timer_Delta = 0;
 	m_iPauseCounter = 1;
 }
