@@ -272,6 +272,10 @@ IDirect3DBaseTexture9* CRender::texture_load(LPCSTR fRName, u32& ret_msize)
 	fix_texture_name(fname);
 	IReader* S = NULL;
 	// if (FS.exist(fn,"$game_textures$",fname,	".dds")	&& strstr(fname,"_bump"))	goto _BUMP;
+	// a bump/detail map that is not in the texture set gets a dummy instead of generating
+	// a normal map from the base texture
+	if (!FS.exist(fn, "$game_textures$", fname, ".dds") && strstr(fname, "_bump"))
+		goto _BUMP_from_base;
 	if (FS.exist(fn, "$level$", fname, ".dds"))
 		goto _DDS;
 	if (FS.exist(fn, "$game_saves$", fname, ".dds"))
@@ -284,19 +288,6 @@ IDirect3DBaseTexture9* CRender::texture_load(LPCSTR fRName, u32& ret_msize)
 #else
 	Msg("! Can't find texture '%s'", fname);
 #endif
-
-	// bump/detail map is missing: fall back to a neutral bump, otherwise the sampler
-	// reads whatever the stage still holds and surfaces get a tilted normal
-	if (strstr(fname, "_bump"))
-	{
-		LPCSTR placeholder = strstr(fname, "_bump#") ? "placeholder_bump#" : "placeholder_bump";
-		if (0 != xr_strcmp(fname, placeholder) && FS.exist(fn, "$game_textures$", placeholder, ".dds"))
-		{
-			strcpy(fname, placeholder);
-			goto _DDS;
-		}
-		return 0;
-	}
 
 	// regular texture is missing: fall back to the placeholder so it is never a black nothing
 	if (0 != xr_strcmp(fname, "placeholder") && FS.exist(fn, "$game_textures$", "placeholder", ".dds"))
@@ -428,4 +419,25 @@ _BUMP:
 		return				T_normal_1C;
 	}
 	*/
+
+_BUMP_from_base : {
+	Msg("! placeholder bump map: %s", fname);
+	
+	if (strstr(fname, "_bump#"))
+	{
+		R_ASSERT2(FS.exist(fn, "$game_textures$", "placeholder_bump#", ".dds"), "placeholder_bump#");
+		S = FS.r_open(fn);
+		R_ASSERT2(S, fn);
+		img_size = S->length();
+		goto _DDS_2D;
+	}
+	if (strstr(fname, "_bump"))
+	{
+		R_ASSERT2(FS.exist(fn, "$game_textures$", "placeholder_bump", ".dds"), "placeholder_bump");
+		S = FS.r_open(fn);
+		R_ASSERT2(S, fn);
+		img_size = S->length();
+		goto _DDS_2D;
+	}
+}
 }
