@@ -36,6 +36,7 @@ class CSoundRender_Core : public CSound_manager_interface
 	CTimer Timer;
 	u32 Timer_Value;
 	u32 Timer_Delta;
+	u32 Timer_Wall; // last real Timer reading, used only to measure the frame step
 	sound_event* Handler;
 
   protected:
