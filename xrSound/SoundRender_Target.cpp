@@ -96,5 +96,6 @@ void CSoundRender_Target::dettach()
 	{
 		ov_clear(&ovf);
 		FS.r_close(wave);
+		wave = 0; // get_data() re-attaches lazily; leaving this set keeps a dead decoder
 	}
 }

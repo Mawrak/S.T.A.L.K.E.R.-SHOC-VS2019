@@ -25,9 +25,11 @@ void CSoundRender_Core::update(const Fvector& P, const Fvector& D, const Fvector
 		return;
 	bLocked = TRUE;
 	u32 new_tm = Timer.GetElapsed_ms();
-	Timer_Delta = new_tm - Timer_Value;
+	// a loader hitch must not count as playback time: clamp the step and keep
+	// Timer_Value as a monotonic accumulator, so emitters never see a huge jump
+	Timer_Delta = _min(new_tm - Timer_Value, u32(200));
 	float dt = float(Timer_Delta) / 1000.f;
-	Timer_Value = new_tm;
+	Timer_Value += Timer_Delta;
 
 	s_emitters_u++;
 
