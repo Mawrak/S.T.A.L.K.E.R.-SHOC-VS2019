@@ -72,7 +72,13 @@ void CSoundRender_Source::LoadWave(LPCSTR pName)
 	OggVorbis_File ovf;
 	ov_callbacks ovc = {ov_read_func, ov_seek_func, ov_close_func, ov_tell_func};
 	IReader* wave = FS.r_open(pname.c_str());
-	R_ASSERT3(wave && wave->length(), "Can't open wave file:", pname.c_str());
+	if (!wave || !wave->length())
+	{
+		Msg("! Can't open wave file: '%s'", pname.c_str());
+		if (wave)
+			FS.r_close(wave);
+		return;
+	}
 	ov_open_callbacks(wave, &ovf, NULL, 0, ovc);
 
 	vorbis_info* ovi = ov_info(&ovf, -1);
@@ -161,7 +167,18 @@ void CSoundRender_Source::load(LPCSTR name)
 
 
 
+	// missing .ogg: report it in the console and leave this source empty,
+	// so playing it is a silent no-op instead of a crash
+	if (!FS.exist(fn))
+	{
+		Msg("! Can't find sound '%s'", fn);
+		return;
+	}
+
 	LoadWave(fn); //.R_ASSERT(wave);
+	if (0 == dwBytesTotal)
+		return; // LoadWave already reported the problem
+
 	SoundRender->cache.cat_create(CAT, dwBytesTotal);
 
 	//	if (dwTimeTotal<100)					{

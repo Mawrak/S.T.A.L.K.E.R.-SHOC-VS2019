@@ -13,6 +13,16 @@ void CSoundRender_Emitter::start(ref_sound* _owner, BOOL _loop, float delay)
 	owner_data = _owner->_p;
 	VERIFY(owner_data);
 	source = (CSoundRender_Source*)owner_data->handle;
+
+	// source holds no data (missing .ogg): stay stopped, so this plays nothing at all
+	if (!source || 0 == source->dwBytesTotal)
+	{
+		state = stStopped;
+		bStopping = FALSE;
+		bRewind = FALSE;
+		return;
+	}
+
 	p_source.position.set(0, 0, 0);
 	p_source.min_distance = source->m_fMinDist;	  // DS3D_DEFAULTMINDISTANCE;
 	p_source.max_distance = source->m_fMaxDist;	  // 300.f;

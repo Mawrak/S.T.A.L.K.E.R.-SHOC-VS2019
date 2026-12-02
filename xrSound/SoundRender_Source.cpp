@@ -14,6 +14,9 @@ CSoundRender_Source::CSoundRender_Source()
 	fname = 0;
 	CAT.table = 0;
 	CAT.size = 0;
+	dwTimeTotal = 0;
+	dwBytesTotal = 0;
+	dwBytesPerMS = 0;
 }
 
 CSoundRender_Source::~CSoundRender_Source()
