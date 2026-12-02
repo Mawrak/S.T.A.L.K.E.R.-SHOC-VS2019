@@ -111,17 +111,16 @@ void CSoundRender_TargetA::update()
 			processed--;
 		}
 	}
-	else
+
+	// Check play status after refilling, not only when nothing was processed:
+	// a long hitch stops the source while its buffers are still queued, and
+	// without this the emitter keeps a target that will never sound again.
+	ALint state;
+	A_CHK(alGetSourcei(pSource, AL_SOURCE_STATE, &state));
+	if (state != AL_PLAYING)
 	{
-		// processed == 0
-		// check play status -- if stopped then queue is not being filled fast enough
-		ALint state;
-		A_CHK(alGetSourcei(pSource, AL_SOURCE_STATE, &state));
-		if (state != AL_PLAYING)
-		{
-			//			Log		("Queuing underrun detected.");
-			A_CHK(alSourcePlay(pSource));
-		}
+		//			Log		("Queuing underrun detected.");
+		A_CHK(alSourcePlay(pSource));
 	}
 }
 
