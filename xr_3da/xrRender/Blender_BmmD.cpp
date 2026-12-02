@@ -132,10 +132,45 @@ void CBlender_BmmD::Compile(CBlender_Compile& C)
 			C.r_End();
 			break;
 		case SE_R1_LSPOT:
-			C.r_Pass("impl_spot", "add_spot", FALSE, TRUE, FALSE, TRUE, D3DBLEND_ONE, D3DBLEND_ONE, TRUE);
-			C.r_Sampler("s_base", C.L_textures[0]);
-			C.r_Sampler_clf("s_lmap", "internal\\internal_light_att", true);
-			C.r_Sampler_clf("s_att", TEX_SPOT_ATT);
+			// Terrain needs its detail textures in the light pass as well. Otherwise, once the
+			// main pass goes black, a dynamic light only shows the blurred colour map.
+			// dt_params is bound by the recorder only while bDetail is set.
+			C.bDetail = Device.Resources->m_textures_description.GetDetailTexture(C.L_textures[0], C.detail_texture,
+																				 C.detail_scaler);
+			if (C.bDetail && ps_r1_flags.test(R1FLAG_TERRAIN_MASK))
+			{
+				string256 mask;
+				strconcat(sizeof(mask), mask, C.L_textures[0].c_str(), "_mask");
+
+				C.r_Pass("impl_spot_dt", "add_spot_dt_hq", FALSE, TRUE, FALSE, TRUE, D3DBLEND_ONE, D3DBLEND_ONE, TRUE);
+				C.r_Sampler("s_base", C.L_textures[0]);
+				C.r_Sampler_clf("s_lmap", "internal\\internal_light_att", true);
+				C.r_Sampler_clf("s_att", TEX_SPOT_ATT);
+				C.r_Sampler("s_mask", mask);
+				C.r_Sampler("s_dt_r", oR_Name, false, D3DTADDRESS_WRAP, D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR,
+							D3DTEXF_ANISOTROPIC);
+				C.r_Sampler("s_dt_g", oG_Name, false, D3DTADDRESS_WRAP, D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR,
+							D3DTEXF_ANISOTROPIC);
+				C.r_Sampler("s_dt_b", oB_Name, false, D3DTADDRESS_WRAP, D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR,
+							D3DTEXF_ANISOTROPIC);
+				C.r_Sampler("s_dt_a", oA_Name, false, D3DTADDRESS_WRAP, D3DTEXF_ANISOTROPIC, D3DTEXF_LINEAR,
+							D3DTEXF_ANISOTROPIC);
+			}
+			else if (C.bDetail)
+			{
+				C.r_Pass("impl_spot_dt", "add_spot_dt", FALSE, TRUE, FALSE, TRUE, D3DBLEND_ONE, D3DBLEND_ONE, TRUE);
+				C.r_Sampler("s_base", C.L_textures[0]);
+				C.r_Sampler_clf("s_lmap", "internal\\internal_light_att", true);
+				C.r_Sampler_clf("s_att", TEX_SPOT_ATT);
+				C.r_Sampler("s_detail", oT2_Name);
+			}
+			else
+			{
+				C.r_Pass("impl_spot", "add_spot", FALSE, TRUE, FALSE, TRUE, D3DBLEND_ONE, D3DBLEND_ONE, TRUE);
+				C.r_Sampler("s_base", C.L_textures[0]);
+				C.r_Sampler_clf("s_lmap", "internal\\internal_light_att", true);
+				C.r_Sampler_clf("s_att", TEX_SPOT_ATT);
+			}
 			C.r_End();
 			break;
 		case SE_R1_LMODELS:
