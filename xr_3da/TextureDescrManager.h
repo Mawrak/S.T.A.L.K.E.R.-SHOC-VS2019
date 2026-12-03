@@ -4,7 +4,7 @@
 #pragma once
 #include "ETextureParams.h"
 
-class ENGINE_API CTextureDescrMngr
+class CTextureDescrMngr
 {
 	struct texture_assoc
 	{
