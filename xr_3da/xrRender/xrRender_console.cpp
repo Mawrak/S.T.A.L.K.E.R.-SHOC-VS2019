@@ -116,6 +116,9 @@ float ps_fake_gi = 0.f;
 
 int ps_bloodmark = 1;
 
+// 1 - use real bump maps, 0 - force every *_bump texture to the placeholder
+int ps_bump = 1;
+
 int ps_r2_light_shadows = 1;
 
 #ifndef _EDITOR
@@ -439,6 +442,8 @@ void xrRender_initconsole()
     CMD4(CCC_Float, "fake_gi", &ps_fake_gi, .0f, 1.f);
     
     CMD4(CCC_Integer, "bloodmark", &ps_bloodmark, 0, 1);
+
+    CMD4(CCC_Integer, "bump", &ps_bump, 0, 1);
     
     CMD4(CCC_Integer, "shadows", &ps_r2_light_shadows, 0, 1);
 

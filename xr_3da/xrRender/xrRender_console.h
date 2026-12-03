@@ -107,6 +107,7 @@ extern ECORE_API int ps_r__Detail_radius;
 extern ECORE_API float ps_fake_gi;
 
 extern ECORE_API int ps_bloodmark;
+extern ECORE_API int ps_bump;
 
 extern ECORE_API int ps_r2_light_shadows;  // 0 = off, 1 = on
 

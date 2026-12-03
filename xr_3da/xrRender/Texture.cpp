@@ -5,6 +5,8 @@
 #include "stdafx.h"
 #pragma hdrstop
 
+#include "xrRender_console.h"
+
 #pragma warning(disable : 4995)
 #include <DXSDK/d3dx9.h>
 #pragma warning(default : 4995)
@@ -272,9 +274,9 @@ IDirect3DBaseTexture9* CRender::texture_load(LPCSTR fRName, u32& ret_msize)
 	fix_texture_name(fname);
 	IReader* S = NULL;
 	// if (FS.exist(fn,"$game_textures$",fname,	".dds")	&& strstr(fname,"_bump"))	goto _BUMP;
-	// a bump/detail map that is not in the texture set gets a dummy instead of generating
-	// a normal map from the base texture
-	if (!FS.exist(fn, "$game_textures$", fname, ".dds") && strstr(fname, "_bump"))
+	// a bump/detail map that is not in the texture set gets the placeholder; with "bump 0"
+	// every bump map gets the placeholder, whether the file exists or not
+	if ((0 == ps_bump || !FS.exist(fn, "$game_textures$", fname, ".dds")) && strstr(fname, "_bump"))
 		goto _BUMP_from_base;
 	if (FS.exist(fn, "$level$", fname, ".dds"))
 		goto _DDS;
