@@ -7,6 +7,12 @@
 #include "rain.h"
 #include "resourcemanager.h"
 
+// Minimum weather hemisphere colour. If any channel sits below its floor,
+// the largest deficit is added to all three, so the hue shift stays uniform.
+static const float HEMI_FLOOR_R = 0.2f;
+static const float HEMI_FLOOR_G = 0.3f;
+static const float HEMI_FLOOR_B = 0.4f;
+
 //-----------------------------------------------------------------------------
 // Environment modifier
 //-----------------------------------------------------------------------------
@@ -303,15 +309,19 @@ void CEnvDescriptorMixer::lerp(CEnvironment*, CEnvDescriptor& A, CEnvDescriptor&
     Fvector ambB = B.ambient; ambB.mul(ps_env_amb_mult);
     Fvector sunA = A.sun_color; sunA.mul(ps_env_sun_mult);
     Fvector sunB = B.sun_color; sunB.mul(ps_env_sun_mult);
-    Fvector4 hemiA = A.hemi_color; 
-    hemiA.x *= ps_env_hemi_mult; hemiA.y *= ps_env_hemi_mult; hemiA.z *= ps_env_hemi_mult;
-    Fvector4 hemiB = B.hemi_color;
-    hemiB.x *= ps_env_hemi_mult; hemiB.y *= ps_env_hemi_mult; hemiB.z *= ps_env_hemi_mult;
-
 	// colors
 	sky_color.lerp(A.sky_color, B.sky_color, f).add(M.sky_color).mul(_power);
 	ambient.lerp(ambA, ambB, f).add(M.ambient).mul(_power);
-    hemi_color.lerp(hemiA, hemiB, f);
+    hemi_color.lerp(A.hemi_color, B.hemi_color, f);
+	// weather hemisphere colour may not fall below the per-channel floors
+	float lift = _max(0.f, _max(HEMI_FLOOR_R - hemi_color.x,
+							   _max(HEMI_FLOOR_G - hemi_color.y, HEMI_FLOOR_B - hemi_color.z)));
+	hemi_color.x += lift;
+	hemi_color.y += lift;
+	hemi_color.z += lift;
+    hemi_color.x *= ps_env_hemi_mult;
+    hemi_color.y *= ps_env_hemi_mult;
+    hemi_color.z *= ps_env_hemi_mult;
     hemi_color.x += M.hemi_color.x;
     hemi_color.y += M.hemi_color.y;
     hemi_color.z += M.hemi_color.z;
