@@ -665,45 +665,7 @@ void CCar::SDoor::SetDefaultNetState()
 
 void CCar::SDoor::Break()
 {
-	switch (state)
-	{
-	case closed:
-		ClosedToOpening();
-		break;
-	case opened:
-	case closing:
-		RemoveFromUpdate();
-	case opening:
-		ApplyTorque(torque / 10.f, 0.f);
-	}
-	if (joint)
-	{
-		dVector3 v;
-		float sf, df;
-		dJointID dj = joint->GetDJoint();
-		dJointGetHingeAxis(dj, v);
-		v[0] += 0.1f;
-		v[1] += 0.1f;
-		v[2] += 0.1f;
-		dNormalize3(v);
-		dJointSetHingeAxis(dj, v[0], v[1], v[2]);
-		joint->GetJointSDfactors(sf, df);
-		sf /= 30.f;
-		df *= 8.f;
-		joint->SetJointSDfactors(sf, df);
-		joint->GetAxisSDfactors(sf, df, 0);
-		sf /= 20.f;
-		df *= 8.f;
-		joint->SetAxisSDfactors(sf, df, 0);
-		float lo, hi;
-		joint->GetLimits(lo, hi, 0);
-		if (pos_open > 0.f)
-			joint->SetLimits(lo + M_PI / 4.f, hi, 0);
-		else
-			joint->SetLimits(lo, hi - M_PI / 4.f, 0);
-	}
-	// ApplyOpenTorque();
-	state = broken;
+	// detachment disabled: doors/trunk never come off
 }
 
 void CCar::SDoor::ApplyDamage(u16 level)
