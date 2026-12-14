@@ -314,11 +314,9 @@ void CEnvDescriptorMixer::lerp(CEnvironment*, CEnvDescriptor& A, CEnvDescriptor&
 	ambient.lerp(ambA, ambB, f).add(M.ambient).mul(_power);
     hemi_color.lerp(A.hemi_color, B.hemi_color, f);
 	// weather hemisphere colour may not fall below the per-channel floors
-	float lift = _max(0.f, _max(HEMI_FLOOR_R - hemi_color.x,
-							   _max(HEMI_FLOOR_G - hemi_color.y, HEMI_FLOOR_B - hemi_color.z)));
-	hemi_color.x += lift;
-	hemi_color.y += lift;
-	hemi_color.z += lift;
+	hemi_color.x = _max(hemi_color.x, HEMI_FLOOR_R);
+	hemi_color.y = _max(hemi_color.y, HEMI_FLOOR_G);
+	hemi_color.z = _max(hemi_color.z, HEMI_FLOOR_B);
     hemi_color.x *= ps_env_hemi_mult;
     hemi_color.y *= ps_env_hemi_mult;
     hemi_color.z *= ps_env_hemi_mult;
