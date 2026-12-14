@@ -15,8 +15,20 @@
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool CCar::DoorHit(float P, s16 element, ALife::EHitType hit_type)
 {
-	// doors take no damage and never fly open on impacts; only the player moves them
-	return m_doors.find(element) != m_doors.end();
+	if (hit_type == ALife::eHitTypeStrike && P > 20.f)
+	{
+		xr_map<u16, SDoor>::iterator i = m_doors.begin(), e = m_doors.end();
+		for (; e != i; ++i)
+			i->second.Open();
+	}
+	xr_map<u16, SDoor>::iterator i = m_doors.find(element);
+	if (i != m_doors.end())
+	{
+		i->second.Hit(P);
+		return true;
+	}
+	else
+		return false;
 }
 void CCar::SDoor::Init()
 {
