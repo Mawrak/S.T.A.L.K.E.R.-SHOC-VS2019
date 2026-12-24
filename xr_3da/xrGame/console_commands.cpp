@@ -18,6 +18,7 @@
 #include "hit.h"
 #include "PHDestroyable.h"
 #include "actor.h"
+#include "InfoPortion.h"
 #include "Actor_Flags.h"
 #include "customzone.h"
 #include "script_engine.h"
@@ -1572,7 +1573,47 @@ public:
 	}
 
 
-	
+
+};
+
+class CCC_ActorInfoPortion : public IConsole_Command
+{
+public:
+	CCC_ActorInfoPortion(LPCSTR N, bool add_info) : IConsole_Command(N), m_add_info(add_info)
+	{
+		bLowerCaseArgs = FALSE;
+	};
+
+	virtual void Execute(LPCSTR args)
+	{
+		if (!g_pGameLevel)
+			return;
+
+		string256 info_id;
+		info_id[0] = 0;
+		_GetItem(args, 0, info_id, ' ');
+		if (!xr_strlen(info_id))
+		{
+			InvalidSyntax();
+			return;
+		}
+
+		if (CInfoPortion::IdToIndex(info_id, -1, true) < 0)
+		{
+			Msg("! Info portion [%s] doesn`t exist...", info_id);
+			return;
+		}
+
+		Actor()->TransferInfo(info_id, m_add_info);
+	}
+
+	virtual void Info(TInfo& I)
+	{
+		strcpy_s(I, "<info_portion_id>");
+	}
+
+private:
+	bool m_add_info;
 };
 
 void CCC_RegisterCommands()
@@ -1730,6 +1771,8 @@ void CCC_RegisterCommands()
 	CMD1(CCC_TimeFactor, "time_factor");
 //#endif // MASTER_GOLD
     CMD1(CCC_Spawn,			"g_spawn");
+	CMD2(CCC_ActorInfoPortion, "g_info", true);
+	CMD2(CCC_ActorInfoPortion, "d_info", false);
 
 
 	CMD3(CCC_Mask, "g_autopickup", &psActorFlags, AF_AUTOPICKUP);
