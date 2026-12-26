@@ -128,7 +128,7 @@ float ps_lod_flo = 1.f;
 float ps_lod_flo_max = 1.f;
 
 // per-effect geometry_lod-style scales (1 = as with current r__geometry_lod, lower = more aggressive)
-float ps_discard = 1.0f; // default 1.0: discard threshold as if r__geometry_lod were 0.1 (~25 FPS, no visible loss)
+float ps_discard = 0.1f; // default 1.0: discard threshold as if r__geometry_lod were 0.1 (~25 FPS, no visible loss)
 float ps_tex_range = 1.f;
 
 #ifndef _EDITOR
