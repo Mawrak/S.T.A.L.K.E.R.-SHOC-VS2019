@@ -4,6 +4,8 @@
 #include "..\irenderable.h"
 #include "..\igame_persistent.h"
 #include "..\environment.h"
+#include "..\fmesh.h"
+#include "xrRender_console.h"
 
 using namespace R_dsgraph;
 
@@ -12,9 +14,15 @@ extern float r_ssaDONTSORT;
 extern float r_ssaHZBvsTEX;
 extern float r_ssaGLOD_start, r_ssaGLOD_end;
 
-ICF float calcLOD(float ssa /*fDistSq*/, float R)
+ICF float calcLOD(float ssa /*fDistSq*/, IRender_Visual* V)
 {
-	return _sqrt(clampr((ssa - r_ssaGLOD_end) / (r_ssaGLOD_start - r_ssaGLOD_end), 0.f, 1.f));
+	float lod = _sqrt(clampr((ssa - r_ssaGLOD_end) / (r_ssaGLOD_start - r_ssaGLOD_end), 0.f, 1.f));
+	// normalized LOD caps (console: lod_ter/lod_ter_max, lod_flo/lod_flo_max)
+	if (V->bTerrain)
+		lod = _min(lod, _min(ps_lod_ter, ps_lod_ter_max));
+	else if (V->Type == MT_TREE_PM || V->Type == MT_TREE_ST)
+		lod = _min(lod, _min(ps_lod_flo, ps_lod_flo_max));
+	return lod;
 }
 
 // NORMAL
@@ -31,7 +39,7 @@ void __fastcall mapNormal_Render(mapNormalItems& N)
 	for (; I != E; I++)
 	{
 		_NormalItem& Ni = *I;
-		Ni.pVisual->Render(calcLOD(Ni.ssa, Ni.pVisual->vis.sphere.R));
+		Ni.pVisual->Render(calcLOD(Ni.ssa, Ni.pVisual));
 	}
 }
 
@@ -52,7 +60,7 @@ void __fastcall mapMatrix_Render(mapMatrixItems& N)
 		RCache.set_xform_world(Ni.Matrix);
 		RImplementation.apply_object(Ni.pObject);
 		RImplementation.apply_lmaterial();
-		Ni.pVisual->Render(calcLOD(Ni.ssa, Ni.pVisual->vis.sphere.R));
+		Ni.pVisual->Render(calcLOD(Ni.ssa, Ni.pVisual));
 	}
 	N.clear();
 }
@@ -67,7 +75,7 @@ void __fastcall sorted_L1(mapSorted_Node* N)
 	RCache.set_xform_world(N->val.Matrix);
 	RImplementation.apply_object(N->val.pObject);
 	RImplementation.apply_lmaterial();
-	V->Render(calcLOD(N->key, V->vis.sphere.R));
+	V->Render(calcLOD(N->key, V));
 }
 
 IC bool cmp_vs_nrm(mapNormalVS::TNode* N1, mapNormalVS::TNode* N2)

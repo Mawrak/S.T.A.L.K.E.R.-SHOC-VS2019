@@ -54,6 +54,7 @@ class ENGINE_API IRender_Visual
   public:
 	// Common data for rendering
 	u32 Type;		   // visual's type
+	bool bTerrain;	   // terrain (ground) visual - LOD is capped by "lod_ter"
 	vis_data vis;	   // visibility-data
 	ref_shader shader; // pipe state, shared
 

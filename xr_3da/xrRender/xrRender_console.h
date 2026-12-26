@@ -111,6 +111,16 @@ extern ECORE_API int ps_bump;
 
 extern ECORE_API int ps_r2_light_shadows;  // 0 = off, 1 = on
 
+// normalized LOD caps: terrain / flora (effective cap = min(var, var_max))
+extern ECORE_API float ps_lod_ter;
+extern ECORE_API float ps_lod_ter_max;
+extern ECORE_API float ps_lod_flo;
+extern ECORE_API float ps_lod_flo_max;
+
+// per-effect geometry_lod-style scales (1 = default)
+extern ECORE_API float ps_discard;
+extern ECORE_API float ps_tex_range;
+
 
 enum
 {

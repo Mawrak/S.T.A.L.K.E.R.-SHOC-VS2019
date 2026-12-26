@@ -121,6 +121,16 @@ int ps_bump = 1;
 
 int ps_r2_light_shadows = 1;
 
+// normalized LOD caps for terrain and flora (1 = max detail allowed; effective cap = min(var, var_max))
+float ps_lod_ter = 1.f;
+float ps_lod_ter_max = 1.f;
+float ps_lod_flo = 1.f;
+float ps_lod_flo_max = 1.f;
+
+// per-effect geometry_lod-style scales (1 = as with current r__geometry_lod, lower = more aggressive)
+float ps_discard = 1.0f; // default 1.0: discard threshold as if r__geometry_lod were 0.1 (~25 FPS, no visible loss)
+float ps_tex_range = 1.f;
+
 #ifndef _EDITOR
 #include "..\xr_ioconsole.h"
 #include "..\xr_ioc_cmd.h"
@@ -308,6 +318,16 @@ void xrRender_initconsole()
 
 	CMD4(CCC_Float, "r__geometry_lod", &ps_r__LOD, 0.1f, 1.2f);
 	//.	CMD4(CCC_Float,		"r__geometry_lod_pow",	&ps_r__LOD_Power,			0,		2		);
+
+	// normalized LOD caps: terrain / flora (effective cap = min(var, var_max)); 0 = lowest slide-window
+	CMD4(CCC_Float, "lod_ter", &ps_lod_ter, 0.f, 1.f);
+	CMD4(CCC_Float, "lod_ter_max", &ps_lod_ter_max, 0.f, 1.f);
+	CMD4(CCC_Float, "lod_flo", &ps_lod_flo, 0.f, 1.f);
+	CMD4(CCC_Float, "lod_flo_max", &ps_lod_flo_max, 0.f, 1.f);
+
+	// per-effect geometry_lod-style scales: 1 = default, 0.1 = same as r__geometry_lod 0.1 for that threshold
+	CMD4(CCC_Float, "discard", &ps_discard, 0.1f, 1.f);
+	CMD4(CCC_Float, "tex_range", &ps_tex_range, 0.1f, 1.f);
 
 	//.	CMD4(CCC_Float,		"r__detail_density",	&ps_r__Detail_density,		.05f,	0.99f	);
 	CMD4(CCC_Float, "r__detail_density", &ps_r__Detail_density, .2f, 0.6f);
