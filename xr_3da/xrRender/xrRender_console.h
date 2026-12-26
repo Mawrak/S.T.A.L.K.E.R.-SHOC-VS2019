@@ -101,6 +101,7 @@ extern ECORE_API float ps_r2_slight_fade_multiplier;
 extern ECORE_API int ps_r2_wait_sleep;
 
 extern ECORE_API int ps_r2_smapsize;
+extern ECORE_API int ps_r2_sun_smap_quality;
 
 extern ECORE_API int ps_r__Detail_radius;
 
