@@ -1094,6 +1094,22 @@ void CRender::render_sun_near()
 
 		// snap view-position to pixel
 		cull_xform.mul(mdir_Project, mdir_View);
+		// r2_sun_smap_quality 0: render the near cascade into a sub-rect of the shadow map (smapsize-1024, min 2048),
+		// far cascade keeps the full smapsize. Squeeze NDC into [0..near_scale] UV before the pixel-snap below.
+		if (!ps_r2_sun_smap_quality && (RImplementation.o.smapsize > 2048))
+		{
+			u32 near_size = RImplementation.o.smapsize - 1024;
+			if (near_size < 2048)
+				near_size = 2048;
+			float near_scale = float(near_size) / float(RImplementation.o.smapsize);
+			Fmatrix sub;
+			sub.identity();
+			sub._11 = near_scale;
+			sub._22 = near_scale;
+			sub._41 = near_scale - 1.f;
+			sub._42 = near_scale - 1.f;
+			cull_xform.mulA_44(sub);
+		}
 		Fvector cam_proj = wform(cull_xform, Device.vCameraPosition);
 		Fvector cam_pixel = wform(m_viewport, cam_proj);
 		cam_pixel.x = floorf(cam_pixel.x);

@@ -114,6 +114,7 @@ float ps_r2_gloss_factor = 1.0f;
 //- Mad Max
 
 int ps_r2_smapsize = 3072;
+int ps_r2_sun_smap_quality = 1; // 1: default (near sun cascade uses the full shadow map); 0: near cascade in a sub-rect (smapsize-1024, min 2048)
 int ps_r__Detail_radius = 40;
 float ps_fake_gi = 0.f;
 
@@ -463,6 +464,7 @@ void xrRender_initconsole()
 	CMD4(CCC_Vector3, "r2_aa_weight", &ps_r2_aa_weight, tw_min, tw_max);
     
     CMD4(CCC_Integer, "r2_smapsize", &ps_r2_smapsize, 2048, 4096);
+    CMD4(CCC_Integer, "r2_sun_smap_quality", &ps_r2_sun_smap_quality, 0, 1);
     
     CMD4(CCC_Integer, "grass", &ps_r__Detail_radius, 24, 66);
     
