@@ -4,6 +4,7 @@
 float g_fSCREEN;
 
 extern float r_dtex_range;
+extern float r_dtex_range_terrain;
 extern float r_ssaDISCARD;
 extern float r_ssaDONTSORT;
 extern float r_ssaLOD_A;
@@ -17,14 +18,18 @@ void CRender::Calculate()
 	IRender_Target* T = getTarget();
 	float fov_factor = _sqr(90.f / Device.fFOV);
 	g_fSCREEN = float(T->get_width() * T->get_height()) * fov_factor * (EPS_S + ps_r__LOD);
-	r_ssaDISCARD = _sqr(ps_r__ssaDISCARD) / g_fSCREEN;
+	// "discard": scale the discard threshold as if r__geometry_lod were set to its value (1 = current geometry_lod)
+	r_ssaDISCARD = _sqr(ps_r__ssaDISCARD) / g_fSCREEN * (EPS_S + ps_r__LOD) / (EPS_S + ps_discard);
 	r_ssaDONTSORT = _sqr(ps_r__ssaDONTSORT / 3) / g_fSCREEN;
 	r_ssaLOD_A = _sqr(ps_r2_ssaLOD_A / 3) / g_fSCREEN;
 	r_ssaLOD_B = _sqr(ps_r2_ssaLOD_B / 3) / g_fSCREEN;
 	r_ssaGLOD_start = _sqr(ps_r__GLOD_ssa_start / 3) / g_fSCREEN;
 	r_ssaGLOD_end = _sqr(ps_r__GLOD_ssa_end / 3) / g_fSCREEN;
 	r_ssaHZBvsTEX = _sqr(ps_r__ssaHZBvsTEX / 3) / g_fSCREEN;
-	r_dtex_range = ps_r2_df_parallax_range * g_fSCREEN / (1024.f * 768.f);
+	// "tex_range": scale the HQ/LQ switch distance as if r__geometry_lod were set to its value (1 = current geometry_lod)
+	// terrain keeps the unscaled range ("tex_range" must not affect terrain texture)
+	r_dtex_range_terrain = ps_r2_df_parallax_range * g_fSCREEN / (1024.f * 768.f);
+	r_dtex_range = r_dtex_range_terrain * (EPS_S + ps_tex_range) / (EPS_S + ps_r__LOD);
 
 	// Detect camera-sector
 	if (!vLastCameraPos.similar(Device.vCameraPosition, EPS_S))

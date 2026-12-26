@@ -13,6 +13,15 @@
 #include <malloc.h>
 #pragma warning(pop)
 
+// per-shader "terrain" flag, built from the level shader list (see level_Load) and applied to visuals in LoadVisuals
+static xr_vector<u8> s_shader_terrain;
+
+static bool is_terrain_shader(LPCSTR bs, LPCSTR tl)
+{
+	return (0 != strstr(bs, "grnd")) || (0 != strstr(bs, "terrain")) || (0 != strstr(tl, "grnd")) ||
+		   (0 != strstr(tl, "terrain"));
+}
+
 void CRender::level_Load(IReader* fs)
 {
 	R_ASSERT(0 != g_pGameLevel);
@@ -30,6 +39,7 @@ void CRender::level_Load(IReader* fs)
 		R_ASSERT2(chunk, "Level doesn't builded correctly.");
 		u32 count = chunk->r_u32();
 		Shaders.resize(count);
+		s_shader_terrain.assign(count, 0);
 		for (u32 i = 0; i < count; i++) // skip first shader as "reserved" one
 		{
 			string512 n_sh, n_tlist;
@@ -42,6 +52,8 @@ void CRender::level_Load(IReader* fs)
 			*delim = 0;
 			strcpy(n_tlist, delim + 1);
 			Shaders[i] = Device.Resources->Create(n_sh, n_tlist);
+			if (is_terrain_shader(n_sh, n_tlist))
+				s_shader_terrain[i] = 1;
 		}
 		chunk->close();
 	}
@@ -253,6 +265,7 @@ void CRender::LoadVisuals(IReader* fs)
 		chunk->r_chunk_safe(OGF_HEADER, &H, sizeof(H));
 		V = Models->Instance_Create(H.type);
 		V->Load(0, chunk, 0);
+		V->bTerrain = (u32(H.shader_id) < s_shader_terrain.size()) && (0 != s_shader_terrain[H.shader_id]);
 		Visuals.push_back(V);
 
 		chunk->close();

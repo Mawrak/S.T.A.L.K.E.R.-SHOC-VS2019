@@ -24,6 +24,7 @@ IRender_Mesh::~IRender_Mesh()
 IRender_Visual::IRender_Visual()
 {
 	Type = 0;
+	bTerrain = false;
 	shader = 0;
 	vis.clear();
 }
@@ -81,6 +82,7 @@ void IRender_Visual::Load(const char* N, IReader* data, u32)
 void IRender_Visual::Copy(IRender_Visual* pFrom)
 {
 	PCOPY(Type);
+	PCOPY(bTerrain);
 	PCOPY(shader);
 	PCOPY(vis);
 #ifdef _EDITOR
