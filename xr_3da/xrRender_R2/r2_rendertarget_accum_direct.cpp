@@ -2,6 +2,8 @@
 #include "..\igame_persistent.h"
 #include "..\environment.h"
 
+extern float OLES_SUN_LIMIT_27_01_07; // far sun cascade distance (r2_sun_far)
+
 void CRenderTarget::accum_direct(u32 sub_phase)
 {
 	// Choose normal code-path or filtered
@@ -176,6 +178,7 @@ void CRenderTarget::accum_direct(u32 sub_phase)
 		RCache.set_c("Ldynamic_color", L_clr.x, L_clr.y, L_clr.z, L_spec);
 		RCache.set_c("m_shadow", m_shadow);
 		RCache.set_c("m_sunmask", m_clouds_shadow);
+		RCache.set_c("L_sun_far", OLES_SUN_LIMIT_27_01_07, 0.f, 0.f, 0.f); // r2_sun_far, used by accum_sun_far.ps fade
 
 		// nv-DBT
 		float zMin, zMax;
@@ -417,6 +420,7 @@ void CRenderTarget::accum_direct_f(u32 sub_phase)
 		RCache.set_c("Ldynamic_dir", L_dir.x, L_dir.y, L_dir.z, 0);
 		RCache.set_c("Ldynamic_color", L_clr.x, L_clr.y, L_clr.z, L_spec);
 		RCache.set_c("m_shadow", m_shadow);
+		RCache.set_c("L_sun_far", OLES_SUN_LIMIT_27_01_07, 0.f, 0.f, 0.f); // r2_sun_far, used by accum_sun_far.ps fade
 
 		// setup stencil
 		RCache.set_Stencil(TRUE, D3DCMP_LESSEQUAL, dwLightMarkerID, 0xff, 0x00);
