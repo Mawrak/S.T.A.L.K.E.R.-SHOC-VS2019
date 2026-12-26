@@ -113,6 +113,7 @@ float ps_r2_slight_fade_multiplier = 0.f; // 1.f
 float ps_r2_gloss_factor = 1.0f;
 //- Mad Max
 
+
 int ps_r2_smapsize = 3072;
 int ps_r2_sun_smap_quality = 1; // 1: default (near sun cascade uses the full shadow map); 0: near cascade in a sub-rect (smapsize-1024, min 2048)
 int ps_r__Detail_radius = 40;
