@@ -601,6 +601,9 @@ extern float r__dtex_range;
 extern int g_ErrorLineCount;
 
 ENGINE_API int ps_r__Supersample = 1;
+// "ram": 0 = load textures on demand, 1 = at level start preload only textures listed in the "level" file (default),
+// 2 = old behaviour: preload every registered texture
+ENGINE_API int ps_ram = 1;
 void CCC_Register()
 {
 	// General
@@ -674,6 +677,7 @@ void CCC_Register()
 
 	// Texture manager
 	CMD4(CCC_Integer, "texture_lod", &psTextureLOD, 0, 4);
+	CMD4(CCC_Integer, "ram", &ps_ram, 0, 2);
 	CMD4(CCC_Integer, "net_dedicated_sleep", &psNET_DedicatedSleep, 0, 64);
 
 	// General video control

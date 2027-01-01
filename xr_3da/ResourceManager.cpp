@@ -13,6 +13,9 @@
 #include "tss.h"
 #include "blenders\blender.h"
 #include "blenders\blender_recorder.h"
+#include "xrLevel.h"
+
+extern int ps_ram;
 
 void fix_texture_name(LPSTR fn)
 {
@@ -294,10 +297,47 @@ void CResourceManager::DeferredUpload()
 {
 	if (!Device.b_is_Ready)
 		return;
-	for (map_TextureIt t = m_textures.begin(); t != m_textures.end(); t++)
+
+	if (0 == ps_ram)
+		return; // textures are loaded on demand when first bound (CTexture::apply_load)
+
+	if (2 == ps_ram)
 	{
-		//t->second->Load();
+		// old behaviour: preload every registered texture
+		for (map_TextureIt t = m_textures.begin(); t != m_textures.end(); t++)
+			t->second->Load();
+		return;
 	}
+
+	// 1: preload only textures referenced by the "level" file of the level being loaded (fsL_SHADERS chunk)
+	IReader* fs = FS.r_open("$level$", "level");
+	IReader* chunk = fs ? fs->open_chunk(fsL_SHADERS) : 0;
+	if (!chunk)
+		return;
+	u32 loaded = 0;
+	u32 count = chunk->r_u32();
+	for (u32 i = 0; i < count; i++)
+	{
+		LPCSTR n = LPCSTR(chunk->pointer());
+		chunk->skip_stringZ();
+		LPCSTR delim = strchr(n, '/'); // "shader/texture1,texture2,..."
+		if (!delim)
+			continue;
+		sh_list names;
+		_ParseList(names, delim + 1);
+		for (u32 j = 0; j < names.size(); j++)
+		{
+			map_TextureIt t = m_textures.find(*names[j]);
+			if (t != m_textures.end())
+			{
+				t->second->Load();
+				loaded++;
+			}
+		}
+	}
+	chunk->close();
+	FS.r_close(fs);
+	Msg("* [preload] level textures: %d", loaded);
 }
 /*
 void	CResourceManager::DeferredUnload	()
