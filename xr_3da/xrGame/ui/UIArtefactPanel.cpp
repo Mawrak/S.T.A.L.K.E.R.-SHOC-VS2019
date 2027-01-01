@@ -27,6 +27,7 @@ void CUIArtefactPanel::InitIcons(const xr_vector<const CArtefact*>& artefacts)
 {
 	m_si.SetShader(GetEquipmentIconsShader());
 	m_vRects.clear();
+	m_vSections.clear();
 
 	for (xr_vector<const CArtefact*>::const_iterator it = artefacts.begin(); it != artefacts.end(); it++)
 	{
@@ -37,6 +38,7 @@ void CUIArtefactPanel::InitIcons(const xr_vector<const CArtefact*>& artefacts)
 		rect.right = rect.left + artefact->GetGridWidth() * INV_GRID_WIDTH;
 		rect.bottom = rect.top + artefact->GetGridHeight() * INV_GRID_HEIGHT;
 		m_vRects.push_back(rect);
+		m_vSections.push_back(artefact->cNameSect());
 	}
 }
 
@@ -55,9 +57,11 @@ void CUIArtefactPanel::Draw()
 
 	float _s = m_cell_size.x / m_cell_size.y;
 
-	for (ITr it = m_vRects.begin(); it != m_vRects.end(); ++it)
+	for (u32 i = 0; i < m_vRects.size(); ++i)
 	{
-		const Frect& r = *it;
+		const Frect& r = m_vRects[i];
+
+		m_si.SetShader(GetEquipmentIconsShader(*m_vSections[i]));
 
 		iHeight = m_fScale * (r.bottom - r.top);
 		iWidth = _s * m_fScale * (r.right - r.left);

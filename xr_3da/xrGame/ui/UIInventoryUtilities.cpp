@@ -28,6 +28,7 @@ const LPCSTR goodwillField = "goodwill_names";
 
 ref_shader g_BuyMenuShader = NULL;
 ref_shader g_EquipmentIconsShader = NULL;
+static xr_map<shared_str, ref_shader> g_EquipmentIconsAtlasShaders;
 ref_shader g_MPCharIconsShader = NULL;
 ref_shader g_tmpWMShader = NULL;
 static CUIStatic* GetUIStatic();
@@ -48,6 +49,7 @@ void InventoryUtilities::DestroyShaders()
 {
 	g_BuyMenuShader.destroy();
 	g_EquipmentIconsShader.destroy();
+	g_EquipmentIconsAtlasShaders.clear();
 	g_MPCharIconsShader.destroy();
 	g_tmpWMShader.destroy();
 }
@@ -165,14 +167,39 @@ ref_shader& InventoryUtilities::GetBuyMenuShader()
 	return g_BuyMenuShader;
 }
 
-ref_shader& InventoryUtilities::GetEquipmentIconsShader()
+ref_shader& InventoryUtilities::GetEquipmentIconsShader(LPCSTR section)
 {
-	if (!g_EquipmentIconsShader)
+	LPCSTR atlas = EQUIPMENT_ICONS;
+	if (section && section[0] && pSettings)
 	{
-		g_EquipmentIconsShader.create("hud\\default", EQUIPMENT_ICONS);
+		string256 sect;
+		strcpy_s(sect, sizeof(sect), section);
+		strlwr(sect);
+		if (pSettings->line_exist(sect, "atlas"))
+		{
+			LPCSTR a = pSettings->r_string(sect, "atlas");
+			if (a && a[0])
+				atlas = a;
+		}
 	}
 
-	return g_EquipmentIconsShader;
+	if (0 == stricmp(atlas, EQUIPMENT_ICONS))
+	{
+		if (!g_EquipmentIconsShader)
+		{
+			g_EquipmentIconsShader.create("hud\\default", EQUIPMENT_ICONS);
+		}
+
+		return g_EquipmentIconsShader;
+	}
+
+	ref_shader& sh = g_EquipmentIconsAtlasShaders[shared_str(atlas)];
+	if (!sh)
+	{
+		sh.create("hud\\default", atlas);
+	}
+
+	return sh;
 }
 
 ref_shader& InventoryUtilities::GetMPCharIconsShader()

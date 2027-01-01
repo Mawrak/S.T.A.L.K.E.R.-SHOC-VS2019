@@ -186,7 +186,7 @@ void CUIItemInfo::InitItem(CInventoryItem* pInvItem)
 	if (UIItemImage)
 	{
 		// Загружаем картинку
-		UIItemImage->SetShader(InventoryUtilities::GetEquipmentIconsShader());
+		UIItemImage->SetShader(InventoryUtilities::GetEquipmentIconsShader(*pInvItem->object().cNameSect()));
 
 		int iGridWidth = pInvItem->GetGridWidth();
 		int iGridHeight = pInvItem->GetGridHeight();

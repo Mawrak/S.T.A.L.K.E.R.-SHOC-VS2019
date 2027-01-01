@@ -10,7 +10,7 @@ CUIInventoryCellItem::CUIInventoryCellItem(CInventoryItem* itm)
 {
 	m_pData = (void*)itm;
 
-	inherited::SetShader(InventoryUtilities::GetEquipmentIconsShader());
+	inherited::SetShader(InventoryUtilities::GetEquipmentIconsShader(*itm->object().cNameSect()));
 
 	m_grid_size.set(itm->GetGridWidth(), itm->GetGridHeight());
 	Frect rect;
@@ -200,6 +200,7 @@ void CUIWeaponCellItem::OnAfterChild()
 
 void CUIWeaponCellItem::InitAddon(CUIStatic* s, LPCSTR section, Fvector2 addon_offset)
 {
+	s->SetShader(InventoryUtilities::GetEquipmentIconsShader(section));
 
 	Frect tex_rect;
 	Fvector2 base_scale;

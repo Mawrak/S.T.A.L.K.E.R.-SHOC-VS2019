@@ -314,6 +314,7 @@ void CUIMainIngameWnd::SetAmmoIcon(const shared_str& sect_name)
 	};
 
 	UIWeaponIcon.Show(true);
+	UIWeaponIcon.SetShader(GetEquipmentIconsShader(*sect_name));
 	// properties used by inventory menu
 	float iGridWidth = pSettings->r_float(sect_name, "inv_grid_width");
 	float iGridHeight = pSettings->r_float(sect_name, "inv_grid_height");
@@ -1087,6 +1088,7 @@ void CUIMainIngameWnd::UpdatePickUpItem()
 	};
 
 	shared_str sect_name = m_pPickUpItem->object().cNameSect();
+	UIPickUpItemIcon.SetShader(GetEquipmentIconsShader(*sect_name));
 
 	// properties used by inventory menu
 	int m_iGridWidth = pSettings->r_u32(sect_name, "inv_grid_width");
