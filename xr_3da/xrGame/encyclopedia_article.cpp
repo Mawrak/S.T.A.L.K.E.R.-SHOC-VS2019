@@ -72,7 +72,7 @@ void CEncyclopediaArticle::load_shared(LPCSTR)
 
 	if (ltx)
 	{
-		data()->image.SetShader(InventoryUtilities::GetEquipmentIconsShader());
+		data()->image.SetShader(InventoryUtilities::GetEquipmentIconsShader(ltx));
 
 		float x = float(pSettings->r_u32(ltx, "inv_grid_x") * INV_GRID_WIDTH);
 		float y = float(pSettings->r_u32(ltx, "inv_grid_y") * INV_GRID_HEIGHT);

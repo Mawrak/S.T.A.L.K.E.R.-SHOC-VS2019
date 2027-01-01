@@ -21,5 +21,6 @@ class CUIArtefactPanel : public CUIWindow
 	float m_fScale;
 	Fvector2 m_cell_size;
 	xr_vector<Frect> m_vRects;
+	xr_vector<shared_str> m_vSections;
 	CUIStaticItem m_si;
 };
